@@ -39,6 +39,26 @@ class ToolDescriptions:
             '"o1-mini|128k|thinking" (mini reasoning with |thinking marker)',
             '"o3-2025-04-16|200k|thinking" (advanced reasoning with |thinking marker)',
         ],
+        "gemini-cli": [
+            '"gemini-2.5-pro" (intelligent, 2M context)',
+            '"gemini-2.5-flash" (fast, 1M context)',
+            '"gemini-1.5-pro" (legacy intelligent, 2M context)',
+            '"gemini-1.5-flash" (legacy fast, 1M context)',
+            '"gemini-2.5-flash|thinking" (fast with reasoning - CLI dependent)',
+            '"gemini-2.5-pro|thinking" (intelligent with reasoning - CLI dependent)',
+        ],
+        "codex-cli": [
+            '"o1" (advanced reasoning model)',
+            '"o1-mini" (compact reasoning model)',
+            '"o3" (latest reasoning model)',
+            '"o3-mini" (compact latest reasoning)',
+            '"gpt-4o" (multimodal model)',
+            '"gpt-4o-mini" (compact multimodal)',
+            '"claude-3-5-sonnet" (via Codex)',
+            '"claude-3-5-haiku" (via Codex)',
+            '"o1|thinking" (reasoning with thinking marker)',
+            '"o3|thinking" (latest reasoning with thinking marker)',
+        ],
     }
 
     @classmethod
@@ -129,6 +149,16 @@ Size limits: 1MB per file, 4MB total (optimized for ~1M token context)"""
             return (
                 "Reasoning Mode: Add |thinking suffix to enable deeper analysis.\n"
                 "Advanced: For custom limits, use |thinking=30000"
+            )
+        elif provider == "gemini-cli":
+            return (
+                "CLI Mode: Uses local Gemini CLI tool (subscription required).\n"
+                "No API key needed. Thinking mode depends on CLI capabilities."
+            )
+        elif provider == "codex-cli":
+            return (
+                "CLI Mode: Uses local Codex CLI tool (subscription required).\n"
+                "No API key needed. Reasoning models (o1/o3) use automatic reasoning."
             )
         else:
             return "Note: Model context windows are auto-detected from the API"

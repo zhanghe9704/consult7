@@ -1,0 +1,58 @@
+{
+  "numStartups": 7,
+  "installMethod": "unknown", 
+  "autoUpdates": true,
+  "theme": "dark-daltonized",
+  "mcpServers": {
+    "context7": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"],
+      "env": {}
+    },
+    "consult7-gemini": {
+      "type": "stdio",
+      "command": "consult7",
+      "args": ["gemini-cli"],
+      "env": {}
+    },
+    "consult7-codex": {
+      "type": "stdio", 
+      "command": "consult7",
+      "args": ["codex-cli"],
+      "env": {}
+    }
+  },
+  "tipsHistory": {
+    "new-user-warmup": 7,
+    "memory-command": 4,
+    "theme-command": 5,
+    "status-line": 7,
+    "prompt-queue": 7,
+    "enter-to-steer-in-relatime": 7,
+    "todo-list": 7,
+    "# for memory": 7,
+    "install-github-app": 7,
+    "drag-and-drop-images": 7,
+    "double-esc": 7,
+    "continue": 7,
+    "shift-tab": 7,
+    "custom-agents": 7
+  },
+  "firstStartTime": "2025-07-24T23:26:41.110Z",
+  "userID": "3187a36403e5fad77c265cefbd8258449ecfda0967cda507c31206cd3cbd5d7f",
+  "projects": {
+    "/home/zhanghe": {
+      "allowedTools": [],
+      "history": [],
+      "mcpContextUris": [],
+      "mcpServers": {},
+      "enabledMcpjsonServers": [],
+      "disabledMcpjsonServers": [],
+      "hasTrustDialogAccepted": false,
+      "projectOnboardingSeenCount": 0,
+      "hasClaudeMdExternalIncludesApproved": false,
+      "hasClaudeMdExternalIncludesWarningShown": false
+    }
+  }
+}

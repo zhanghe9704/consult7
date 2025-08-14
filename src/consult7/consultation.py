@@ -80,6 +80,7 @@ async def consultation_impl(
     model: str,
     provider: str = "openrouter",
     api_key: str = None,
+    cli_options: dict = None,
 ) -> str:
     """Implementation of the consultation tool logic."""
     # Expand file patterns
@@ -141,13 +142,20 @@ async def consultation_impl(
     # Call the provider with generous timeout protection (10 minutes)
     try:
         async with asyncio.timeout(LLM_CALL_TIMEOUT):
+            # Pass CLI options for CLI providers
+            call_kwargs = {
+                "thinking_mode": thinking_mode,
+                "thinking_budget": custom_thinking,
+            }
+            if cli_options:
+                call_kwargs.update(cli_options)
+            
             response, error, thinking_budget = await provider_instance.call_llm(
                 content + size_info,
                 query,
                 model,
                 api_key,
-                thinking_mode,
-                custom_thinking,
+                **call_kwargs
             )
     except asyncio.TimeoutError:
         return (

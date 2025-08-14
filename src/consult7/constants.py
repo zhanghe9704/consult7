@@ -43,4 +43,6 @@ TEST_MODELS = {
     "openrouter": "google/gemini-2.5-flash-preview-05-20",
     "google": "gemini-2.0-flash-exp",
     "openai": "gpt-4o-mini|128k",
+    "gemini-cli": "gemini-2.5-flash",
+    "codex-cli": "gpt-5",
 }

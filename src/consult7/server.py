@@ -25,21 +25,27 @@ logger.addHandler(handler)
 class Consult7Server(Server):
     """Extended MCP Server that stores API configuration."""
 
-    def __init__(self, name: str, api_key: str, provider: str):
+    def __init__(self, name: str, api_key: str, provider: str, cli_options: dict = None):
         super().__init__(name)
         self.api_key = api_key
         self.provider = provider
+        self.cli_options = cli_options or {}
 
 
 async def test_api_connection(server: Consult7Server):
     """Test the API connection with a simple query."""
-    print(f"\nTesting {server.provider} API connection...")
-    print(f"API Key: {'Set' if server.api_key else 'Not set'}")
-
-    if not server.api_key:
-        print("\nError: No API key provided!")
-        print("Use --api-key flag")
-        return False
+    print(f"\nTesting {server.provider} connection...")
+    
+    # Check if this is a CLI provider
+    provider_instance = PROVIDERS.get(server.provider)
+    if provider_instance and provider_instance.supports_cli():
+        print("CLI Mode: Testing CLI tool availability...")
+    else:
+        print(f"API Key: {'Set' if server.api_key else 'Not set'}")
+        if not server.api_key:
+            print("\nError: No API key provided!")
+            print("Use --api-key flag")
+            return False
 
     # Use a default test model for each provider
     test_model = TEST_MODELS.get(server.provider, TEST_MODELS["openrouter"])
@@ -49,13 +55,17 @@ async def test_api_connection(server: Consult7Server):
     test_query = "Reply with 'API test successful' if you can read this."
 
     # Call appropriate provider
-    provider_instance = PROVIDERS.get(server.provider)
     if not provider_instance:
         print(f"\nError: Unknown provider '{server.provider}'")
         return False
 
+    # Pass CLI options for CLI providers
+    call_kwargs = {}
+    if provider_instance.supports_cli() and server.cli_options:
+        call_kwargs.update(server.cli_options)
+
     response, error, _ = await provider_instance.call_llm(
-        test_content, test_query, test_model, server.api_key
+        test_content, test_query, test_model, server.api_key, **call_kwargs
     )
 
     if error:
@@ -78,37 +88,78 @@ async def main():
         test_mode = True
         args = args[:-1]  # Remove --test from args
 
-    # Validate arguments
-    if len(args) < MIN_ARGS:
-        print("Error: Missing required arguments")
-        print("Usage: consult7 <provider> <api-key> [--test]")
-        print()
-        print("Providers: openrouter, google, openai")
-        print()
-        print("Examples:")
-        print("  consult7 openrouter sk-or-v1-...")
-        print("  consult7 google AIza...")
-        print("  consult7 openai sk-proj-...")
-        print("  consult7 openrouter sk-or-v1-... --test")
-        sys.exit(EXIT_FAILURE)
+    # Parse CLI options
+    cli_options = {}
+    i = 0
+    while i < len(args):
+        if args[i].startswith("--") and i + 1 < len(args):
+            option_name = args[i][2:].replace("-", "_")  # Convert --gemini-path to gemini_path
+            option_value = args[i + 1]
+            cli_options[option_name] = option_value
+            args = args[:i] + args[i+2:]  # Remove both option and value
+        else:
+            i += 1
 
-    if len(args) > MIN_ARGS:
-        print(f"Error: Too many arguments. Expected {MIN_ARGS}, got {len(args)}")
-        print("Usage: consult7 <provider> <api-key> [--test]")
-        sys.exit(EXIT_FAILURE)
+    # Check if this is a CLI provider
+    provider = args[0] if args else ""
+    is_cli_provider = provider.endswith("-cli")
+    
+    if is_cli_provider:
+        # CLI mode: consult7 gemini-cli [--gemini-path /path/to/gemini] [--test]
+        if len(args) != 1:
+            print("Error: CLI providers require exactly one argument")
+            print("Usage: consult7 <provider-cli> [--cli-options] [--test]")
+            print()
+            print("CLI Providers: gemini-cli, codex-cli")
+            print()
+            print("Examples:")
+            print("  consult7 gemini-cli")
+            print("  consult7 codex-cli")
+            print("  consult7 gemini-cli --gemini-path /custom/path/to/gemini")
+            print("  consult7 codex-cli --codex-path /custom/path/to/codex")
+            sys.exit(EXIT_FAILURE)
+        
+        api_key = ""  # No API key needed for CLI providers
+        
+        # Validate CLI provider
+        if provider not in ["gemini-cli", "codex-cli"]:
+            print(f"Error: Invalid CLI provider '{provider}'")
+            print("Valid CLI providers: gemini-cli, codex-cli")
+            sys.exit(1)
+    else:
+        # API mode: consult7 <provider> <api-key> [--test]
+        if len(args) < MIN_ARGS:
+            print("Error: Missing required arguments")
+            print("Usage: consult7 <provider> <api-key> [--test]")
+            print("       consult7 <provider-cli> [--cli-options] [--test]")
+            print()
+            print("API Providers: openrouter, google, openai")
+            print("CLI Providers: gemini-cli, codex-cli")
+            print()
+            print("Examples:")
+            print("  consult7 openrouter sk-or-v1-...")
+            print("  consult7 google AIza...")
+            print("  consult7 openai sk-proj-...")
+            print("  consult7 gemini-cli")
+            print("  consult7 codex-cli")
+            sys.exit(EXIT_FAILURE)
 
-    # Parse provider and api key
-    provider = args[0]
-    api_key = args[1]
+        if len(args) > MIN_ARGS:
+            print(f"Error: Too many arguments. Expected {MIN_ARGS}, got {len(args)}")
+            print("Usage: consult7 <provider> <api-key> [--test]")
+            sys.exit(EXIT_FAILURE)
 
-    # Validate provider
-    if provider not in ["openrouter", "google", "openai"]:
-        print(f"Error: Invalid provider '{provider}'")
-        print("Valid providers: openrouter, google, openai")
-        sys.exit(1)
+        # Parse provider and api key
+        api_key = args[1]
+
+        # Validate API provider
+        if provider not in ["openrouter", "google", "openai"]:
+            print(f"Error: Invalid provider '{provider}'")
+            print("Valid providers: openrouter, google, openai, gemini-cli, codex-cli")
+            sys.exit(1)
 
     # Create server with stored configuration
-    server = Consult7Server("consult7", api_key, provider)
+    server = Consult7Server("consult7", api_key, provider, cli_options)
 
     @server.list_tools()
     async def list_tools() -> list[types.Tool]:
@@ -152,6 +203,7 @@ async def main():
                     arguments["model"],
                     server.provider,
                     server.api_key,
+                    server.cli_options,
                 )
                 return [types.TextContent(type="text", text=result)]
             else:

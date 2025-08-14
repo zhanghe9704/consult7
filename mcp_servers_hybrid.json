@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp@latest"]
+    },
+    "consult7-google-api": {
+      "command": "uvx",
+      "args": ["consult7", "google", "AIzaSyBzzVPj0AQBKDR0wdFydzfo1YdwZXdasCc"]
+    },
+    "consult7-gemini-cli": {
+      "command": "consult7",
+      "args": ["gemini-cli"]
+    },
+    "consult7-codex-cli": {
+      "command": "consult7",
+      "args": ["codex-cli"]
+    }
+  }
+}

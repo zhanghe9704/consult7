@@ -28,6 +28,13 @@ def process_llm_response(response_content: Optional[str]) -> str:
 
 class BaseProvider(ABC):
     """Abstract base class for LLM providers."""
+    
+    # Provider authentication method: "api_key" or "cli"
+    auth_method: str = "api_key"
+    
+    def supports_cli(self) -> bool:
+        """Check if this provider supports CLI mode."""
+        return self.auth_method == "cli"
 
     @abstractmethod
     async def get_model_info(self, model_name: str, api_key: str) -> Optional[dict]:
@@ -49,9 +56,10 @@ class BaseProvider(ABC):
         content: str,
         query: str,
         model_name: str,
-        api_key: str,
+        api_key: str = "",
         thinking_mode: bool = False,
         thinking_budget: Optional[int] = None,
+        **kwargs
     ) -> Tuple[str, Optional[str], Optional[int]]:
         """Call the LLM and return the response.
 
@@ -59,9 +67,10 @@ class BaseProvider(ABC):
             content: The formatted file content
             query: The user's query
             model_name: The model to use
-            api_key: API key for the provider
+            api_key: API key for the provider (optional for CLI providers)
             thinking_mode: Whether thinking/reasoning mode is enabled
             thinking_budget: Number of thinking tokens to use (if applicable)
+            **kwargs: Additional provider-specific arguments (e.g., cli_path)
 
         Returns:
             Tuple of (response, error_message, actual_thinking_budget_used)
